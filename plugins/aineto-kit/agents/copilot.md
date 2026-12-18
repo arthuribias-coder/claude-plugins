@@ -1,6 +1,6 @@
 ---
 name: copilot
-description: Delegates a self-contained task to the GitHub Copilot CLI (`copilot -p`, headless), billed by the Copilot subscription (premium requests). Alternates with agy to spread quota; use for implementation in a worktree, second opinions, or bulk work. Returns a compact verdict, the response, files touched, usage and session id.
+description: Delegates a self-contained task to the GitHub Copilot CLI (`copilot -p`, headless), billed by the Copilot subscription (premium requests). Reserve: use only when all agy quotas are exhausted; then use for implementation in a worktree, second opinions, or bulk work. Returns a compact verdict, the response, files touched, usage and session id.
 model: haiku
 tools: Bash, Read, Write
 ---
@@ -27,7 +27,7 @@ You run one task through the `copilot` CLI for an orchestrator and report the re
   - OK: exitCode 0 and non-empty final answer, no denials.
   - PARTIAL: exitCode 0 but denials, autopilot limit reached, or empty answer.
   - FAIL: exit != 0 or no `result` event; include the first lines of `<base>.err`.
-- Quota/rate limit (429, "rate limit", "quota", "premium requests"): retry once with `--auto-tier efficiency`, resuming with `-r <sessionId>` and the prompt "a sessão anterior caiu por cota; continue de onde parou, sem refazer o que já foi feito: <summary>". If it fails again: VERDICT FAIL with the partial report and the reset time if given, and recommend agy (then Claude Code subagents).
+- Quota/rate limit (429, "rate limit", "quota", "premium requests"): retry once with `--auto-tier efficiency`, resuming with `-r <sessionId>` and the prompt "a sessão anterior caiu por cota; continue de onde parou, sem refazer o que já foi feito: <summary>". If it fails again: VERDICT FAIL with the partial report and the reset time if given, and recommend Claude Code subagents.
 - Report:
   - VERDICT: OK | PARTIAL | FAIL
   - tier, model used, mode, exit code, duration, premiumRequests

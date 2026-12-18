@@ -9,9 +9,10 @@ When a model or agent runs out of quota, move down this chain instead of stoppin
 1. `agy` with Gemini: Hydrogen by default (Gemini 4 fast model, successor of Flash), Argon for hard tasks, Flash 3.8 as fallback; if one is exhausted, the next.
 2. `agy` with Claude (Sonnet, then Opus).
 3. `agy` with GPT-OSS (simple tasks only).
-4. Claude Code subagents (Haiku/Sonnet before Opus; last resort).
+4. `copilot` (only when all agy quotas are exhausted).
+5. Claude Code subagents (Haiku/Sonnet before Opus; last resort).
 
-- `copilot` sits beside `agy` on levels 1-3: if one CLI is exhausted (or all its models are), send the task to the other before dropping to level 4.
+- `copilot` is a reserve (level 4): never the first choice; use it only after `agy` is exhausted on levels 1-3.
 - The `agy` agent walks levels 1-3 by itself and the `copilot` agent retries with `--auto-tier efficiency`; each returns a partial report when it gives up, and the orchestrator passes that report to the next step.
 - On switching, tell the next model what was already done so it does not redo work.
 - An exhausted model stays out until its reset time.
@@ -31,7 +32,7 @@ When a model or agent runs out of quota, move down this chain instead of stoppin
   - `copilot` (Haiku): delegates a self-contained task to the GitHub Copilot CLI (`copilot -p`, headless, premium requests). Same uses as `agy`, plus implementation in a worktree. Spec must give: prompt, working dir, tier (`efficiency|balance|intelligence`), mode (analysis or implementation) and whether `--allow-all-paths` is authorized (default: no).
 - External CLIs (`agy`, `copilot`) spend their own quotas instead of Claude tokens:
   - Prefer them for bulk work, second opinions from another model family and self-contained implementation; keep `executor` for tasks that need Claude-level judgment or heavy conversation context.
-  - Alternate `agy` and `copilot` across tasks/fronts to spread quota; a second opinion should come from the other CLI.
+  - Prefer `agy` for every delegation and second opinion (another model family inside agy); `copilot` only when agy quotas are exhausted.
   - Give them the same task spec as an `executor`, with the prohibitions (commit, push, install, stopping processes) written in the prompt. Their output goes through `verifier` like any executor output.
   - Both CLIs load the shared instructions (`aineto-kit-common.md` + `general-coding.md`) from their own global instruction files, kept by `/aineto-kit:sync-instructions`.
 - Workflow:
